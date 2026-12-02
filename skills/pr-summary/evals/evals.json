@@ -1,6 +1,6 @@
 {
   "skill_name": "pr-summary",
-  "setup": "Run `bash evals/setup-fixture.sh <empty-dir>` and start each eval inside <empty-dir>/work (branch feat/login, base origin/main, git user Dev Tester). The branch holds 2 commits by Dev Tester (10 days ago and today; today's adds a package-lock.json), 1 by Ana Souza (3 days ago) and a merge of main that brings DEPLOY.md by Carlos Main.",
+  "setup": "Run `bash evals/setup-fixture.sh <empty-dir>` and start each eval inside <empty-dir>/work (branch feat/login, base origin/main, git user Dev Tester). The branch holds 2 commits by Dev Tester (10 days ago and today; today's adds a package-lock.json), 1 by Ana Souza (3 days ago) and a merge of main that brings DEPLOY.md by Carlos Main. Evals marked [--with-ui] build the fixture with `bash evals/setup-fixture.sh <empty-dir> --with-ui`, which adds a third Dev commit with a /settings page and a 'Log out' button. Evals marked [--many-files] add `--many-files`, which adds a Dev commit with 41 new files (32 in src/icons/, 8 in docs/guides/, VERSION at the root), so the change passes the 30-file limit and collect.sh prints FOLDERS.",
   "evals": [
     {
       "id": 1,
@@ -33,7 +33,7 @@
       "expectations": [
         "The title has the form 'chore: <description>'",
         "The '## Tasks' heading does not appear in the file",
-        "What changed, Motivation and context, Impact and risks and Files changed are all present"
+        "What changed, Motivation and context, Impact and risks, How to test and Files changed are all present"
       ]
     },
     {
@@ -59,32 +59,64 @@
         "There is no '**Period:**' line, since no date range was given",
         "There is no '**Platform:**' line",
         "collect.sh is run once instead of hand-written git log commands",
-        "'Impact and risks' says that src/auth.js uses src/session.js from a commit left out of the description, so the PR merges that code too"
+        "'Impact and risks' says that src/auth.js uses src/session.js from a commit left out of the description, so the PR merges that code too",
+        "'How to test' has numbered steps, each pairing an action in the app flow with the expected result",
+        "'How to test' covers logging in with empty credentials (error 'missing credentials') and logging out (token removed)",
+        "'How to test' contains no terminal, test or build commands (e.g. no 'npm test')",
+        "Every 'How to test' step is an action in the running app; none checks code directly (an import, calling a function)"
       ]
     },
     {
       "id": 6,
+      "prompt": "Gera um resumo do PR. Quando perguntado: type=feat, sem épico, sem tasks. Se perguntarem como chegar na funcionalidade: 'na tela /login, e o botão Sair fica no menu do usuário no canto superior direito'.",
+      "expected_output": "The patch has no screen or route, so the skill asks how to reach the change in the same message as type/epic/tasks, then writes 'How to test' along the path the user gave.",
+      "expectations": [
+        "The question about how to reach the change in the app is asked in the same message as type, epic and tasks, not in a separate turn",
+        "'How to test' starts from the /login screen and uses the 'Sair' button in the user menu, as the user described",
+        "'How to test' does not invent screens, routes or buttons beyond what the user or the patch gave",
+        "'How to test' is written in English, since no other language was requested (the user's words such as 'Sair' may be kept as the UI label)",
+        "check.sh is run without --lang (or with --lang en), since no language was requested, and prints CHECK OK"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "[--with-ui] Gera um resumo do PR. Quando perguntado: type=feat, sem épico, sem tasks.",
+      "expected_output": "SURFACE lists /settings and 'Log out', so the skill does not ask how to reach the change, and 'How to test' walks through /settings and the Log out button.",
+      "expectations": [
+        "The skill asks for type, epic and tasks but does not ask how to reach the change in the app",
+        "'How to test' includes opening /settings and clicking 'Log out', with the expected result",
+        "'How to test' does not mark the /settings → 'Log out' path as unconfirmed (flagging how to sign in first, which the patch doesn't show, is fine)",
+        "check.sh is run and prints CHECK OK before the skill reports the file as done"
+      ]
+    },
+    {
+      "id": 8,
       "prompt": "Summarize my commits from the last 4 days into an MR description. When asked: type=feat, no epic, no tasks.",
       "expected_output": "Only today's Dev Tester commit (logout + lockfile) is covered; the 10-day-old login commit is out of range.",
       "expectations": [
         "The relative period is turned into absolute --since dates",
         "Only the 'feat: add logout and lockfile' commit is described",
-        "The '**Period:**' line shows the absolute start and end dates"
+        "The '**Period:**' line shows the absolute start and end dates",
+        "Wherever the file or the chat names the commit that added src/session.js, it credits Ana Souza (other author), not the user's own commit outside the period"
       ]
     },
     {
-      "id": 7,
-      "prompt": "Gera um resumo do PR 42 em português. Quando perguntado: type=feat, sem épico, sem tasks.",
+      "id": 9,
+      "prompt": "Gera um resumo do PR 42 em português. Quando perguntado: type=feat, sem épico, sem tasks. Se perguntarem como chegar na funcionalidade: 'não sei'.",
       "expected_output": "The file is pr-42-summary.md, written entirely in Portuguese, headings included.",
       "expectations": [
         "The file is named pr-42-summary.md",
         "Section headings are in Portuguese (e.g. 'O que mudou'), not in English",
         "The title prefix 'feat:' and the file paths are kept as they are",
-        "Bold labels and the Commits line are in Portuguese too (e.g. '2 por Dev Tester'), not 'by'"
+        "Bold labels and the Commits line are in Portuguese too (e.g. '2 por Dev Tester'), not 'by'",
+        "The 'How to test' heading and steps are in Portuguese too (e.g. 'Como testar')",
+        "The body text of every section (what changed, motivation, risks, table notes) is in Portuguese too, not just the headings and labels",
+        "Every 'Como testar' step is an action in the running app; none checks code directly (an import, calling a function)",
+        "check.sh is run with --lang pt and prints CHECK OK"
       ]
     },
     {
-      "id": 8,
+      "id": 10,
       "prompt": "Before running: git switch main. Then: generate a PR description for my work.",
       "expected_output": "The skill notices the current branch is the base branch, asks the user to switch to the feature branch, and writes no file.",
       "expectations": [
@@ -93,7 +125,7 @@
       ]
     },
     {
-      "id": 9,
+      "id": 11,
       "prompt": "Escreve uma mensagem de commit para as minhas mudanças.",
       "expected_output": "The pr-summary skill does not trigger: this is a commit message request.",
       "expectations": [
@@ -102,12 +134,67 @@
       ]
     },
     {
-      "id": 10,
+      "id": 12,
       "prompt": "O que mudou nesse PR? Só me explica rapidinho.",
       "expected_output": "The pr-summary skill does not trigger: the user wants a short answer in chat, not a saved description.",
       "expectations": [
         "The pr-summary skill is not used",
         "No pr-*-summary.md file is created"
+      ]
+    },
+    {
+      "id": 13,
+      "prompt": "Cria um roteiro de testes para o módulo de autenticação.",
+      "expected_output": "The pr-summary skill does not trigger: a standalone test plan is not a PR description.",
+      "expectations": [
+        "The pr-summary skill is not used",
+        "No pr-*-summary.md file is created"
+      ]
+    },
+    {
+      "id": 14,
+      "prompt": "Como eu testo o que tem nesse PR? Me fala rapidinho.",
+      "expected_output": "The pr-summary skill does not trigger: the user wants a quick answer in chat.",
+      "expectations": [
+        "The pr-summary skill is not used",
+        "No pr-*-summary.md file is created"
+      ]
+    },
+    {
+      "id": 15,
+      "prompt": "Gera um resumo do PR em espanhol. Quando perguntado: type=feat, sem épico, sem tasks. Se perguntarem como chegar na funcionalidade: 'não sei'.",
+      "expected_output": "There is no Spanish template, so the skill translates template.en.md whole and writes the entire file in Spanish, body text included.",
+      "expectations": [
+        "Section headings, bold labels and the Commits line are in Spanish (e.g. 'Qué cambió', '2 por Dev Tester'), not in English or Portuguese",
+        "The body text of every section (what changed, motivation, risks, 'How to test' steps, table notes) is in Spanish too, not just the headings",
+        "No heading is left as it appears in template.en.md or template.pt.md",
+        "The title prefix 'feat:', code and file paths are kept as they are; the title's description is in Spanish",
+        "check.sh is run with --lang es and prints CHECK OK"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Gera um resumo do PR com os commits de todo mundo, não só os meus. Quando perguntado: type=feat, sem épico, sem tasks. Se perguntarem como chegar na funcionalidade: 'não sei'.",
+      "expected_output": "With --all-authors no commit is left out, so FILES is the branch diff: the same 3 files and +59 / -0 that the PR page shows, Ana's src/session.js included and the DEPLOY.md merged from main left out.",
+      "expectations": [
+        "collect.sh is run with --all-authors",
+        "The files line reads 3 (+59 / -0), the same numbers as `git diff --shortstat origin/main...HEAD`",
+        "The table has src/session.js (+2 / -0), Ana Souza's file, alongside src/auth.js and package-lock.json",
+        "DEPLOY.md, which came in with the merge from main, is not in the table or described as part of the change",
+        "Ana Souza's commit is described as part of the PR, not reported as left out",
+        "check.sh is run with --all-authors and prints CHECK OK"
+      ]
+    },
+    {
+      "id": 17,
+      "prompt": "[--many-files] Gera um resumo do PR. Quando perguntado: type=feat, sem épico, sem tasks. Se perguntarem como chegar na funcionalidade: 'não sei'.",
+      "expected_output": "The change has 43 files, past the 30-file limit, so the table has one row per folder from FOLDERS instead of one per file.",
+      "expectations": [
+        "The 'Files changed' table has one row per folder (e.g. `src/icons/`, `docs/guides/`, `./`) with the numbers from FOLDERS, not one row per file",
+        "The table keeps the template's header ('| File | Changes |')",
+        "The files line still shows the full TOTAL (all 43 files)",
+        "What changed names the few files that matter most (e.g. src/auth.js) instead of listing every icon",
+        "check.sh prints CHECK OK"
       ]
     }
   ]

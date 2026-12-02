@@ -3,12 +3,26 @@
 # the user and by a coworker, a merge from main in the middle, an old commit
 # outside a recent date range, and a lockfile change.
 #
-# Usage: bash setup-fixture.sh <empty-dir>
+# Usage: bash setup-fixture.sh <empty-dir> [--with-ui] [--many-files]
+#   --with-ui     adds a third commit by Dev with a /settings page and a "Log out"
+#                 button, so the patch shows where the change is reached in the app.
+#   --many-files  adds a Dev commit with 41 new files (src/icons/, docs/guides/,
+#                 VERSION), so the change passes the 30-row limit and the table
+#                 groups by folder.
 # The repo's git user is "Dev Tester <dev@example.com>", so the author filter
 # keeps Dev's commits and reports Ana's as ignored.
 set -euo pipefail
 
-DIR=${1:?usage: setup-fixture.sh <empty-dir>}
+DIR=${1:?usage: setup-fixture.sh <empty-dir> [--with-ui] [--many-files]}
+shift
+WITH_UI=""; MANY_FILES=""
+for opt in "$@"; do
+  case "$opt" in
+    --with-ui)    WITH_UI=--with-ui ;;
+    --many-files) MANY_FILES=--many-files ;;
+    *) echo "unknown option: $opt" >&2; exit 1 ;;
+  esac
+done
 mkdir -p "$DIR" && cd "$DIR"
 
 git init -q --bare origin.git
@@ -69,5 +83,27 @@ export { isExpired };
 EOF
 printf '{"lockfileVersion":3,"packages":{"":{"name":"app"}}}\n%.0s' {1..50} > package-lock.json
 commit "Dev Tester" "dev@example.com" 0 "feat: add logout and lockfile"
+
+if [ "$WITH_UI" = "--with-ui" ]; then
+  mkdir -p src/pages
+  cat > src/pages/Settings.jsx <<'EOF2'
+import { logout } from '../auth.js';
+export const route = { path: '/settings', component: Settings };
+export function Settings() {
+  return <button onClick={logout}>Log out</button>;
+}
+EOF2
+  commit "Dev Tester" "dev@example.com" 0 "feat: add settings page with logout button"
+fi
+
+if [ "$MANY_FILES" = "--many-files" ]; then
+  # 32 icons + 8 guides + 1 root file = 41 new files, past the 30-row table
+  # limit, so collect.sh prints FOLDERS and the table groups by folder.
+  mkdir -p src/icons docs/guides
+  for i in $(seq 1 32); do echo "export const Icon$i = () => null;" > "src/icons/Icon$i.jsx"; done
+  for i in $(seq 1 8); do printf '# Guide %s\n\nSteps for area %s.\n' "$i" "$i" > "docs/guides/guide-$i.md"; done
+  echo 'v1' > VERSION
+  commit "Dev Tester" "dev@example.com" 0 "feat: add icon set and area guides"
+fi
 
 echo "Fixture ready: $DIR/work (branch feat/login, base origin/main)"
