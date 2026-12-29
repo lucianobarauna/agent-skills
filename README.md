@@ -7,8 +7,14 @@ A personal collection of [Claude Code](https://docs.anthropic.com/en/docs/claude
 Skills are installed via [`npx skills`](https://skills.sh):
 
 ```bash
-npx skills install <skill-name>
+# one skill
+npx skills add lucianobarauna/agent-skills --skill <skill-name>
+
+# every skill in this repo
+npx skills add lucianobarauna/agent-skills
 ```
+
+Add `-g` to install globally (every project) instead of only the current one. To update later: `npx skills update <skill-name>` (with `-g` for global installs).
 
 ## Structure
 
@@ -18,8 +24,12 @@ Each skill lives in its own folder under `skills/`:
 skills/
 └── <skill-name>/
     ├── SKILL.md    # skill definition loaded by Claude Code
-    └── README.md   # detailed documentation
+    ├── README.md   # detailed documentation
+    ├── scripts/    # optional: scripts the skill runs
+    └── assets/     # optional: templates and other files the skill reads
 ```
+
+Evals (`evals/`) are kept local and are not part of the published skills.
 
 ## Standards
 
