@@ -38,6 +38,19 @@ Evals (`evals/`) are kept local and are not part of the published skills.
 
 ## Skills
 
-| Skill                             | Description                                                                     |
-| --------------------------------- | ------------------------------------------------------------------------------- |
-| [pr-summary](./skills/pr-summary) | Generate a structured PR/MR description from local git commits — no API needed. |
+| Skill | Description |
+|-------|-------------|
+| [pr-summary](./skills/pr-summary) | Generate a structured PR/MR description from your own local git commits — no API needed. Ready to paste on GitHub, GitLab, Azure DevOps or Bitbucket. |
+
+## Quick Start
+
+### Create a PR summary from local commits
+
+```bash
+npx skills add lucianobarauna/agent-skills --skill pr-summary
+```
+
+Then in Claude Code, ask:
+- "Summarize my commits since Monday"
+- "Generate a PR description for today's work"
+- "Create an MR description from commits since 2026-03-20"
