@@ -33,7 +33,3 @@
 | Arquivo | Alterações |
 |---------|------------|
 | `caminho/do/arquivo.ts` | +42 / -10 — o que mudou aqui |
-
----
-
-*Gerado pela skill pr-summary em <data>.*
