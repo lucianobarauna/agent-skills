@@ -267,3 +267,6 @@ cython_debug/
 *.tmp
 *.temp
 
+
+# Skill evals (kept local, not published)
+skills/*/evals/
