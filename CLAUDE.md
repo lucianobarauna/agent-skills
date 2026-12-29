@@ -13,7 +13,7 @@ Skills have no build process, no runtime dependencies, and no package manager. E
 Each skill directory (e.g. `skills/pr-summary/`) contains:
 - `SKILL.md` — The skill definition loaded by Claude Code at runtime. This is the core artifact.
 - `README.md` — User-facing documentation.
-- `evals/evals.json` — Test cases used to validate skill behavior (plus an optional fixture script that builds a test repo).
+- `evals/evals.json` — Test cases used to validate skill behavior (plus an optional fixture script that builds a test repo). Evals are local only: `evals/` is gitignored and never published with the skill.
 
 ## Authoring Skills
 

@@ -36,12 +36,3 @@ Code reviews, merge conflict help, commit messages, changelogs, release notes, o
 ## Requirements
 
 `bash` and `git`. On Windows, use Git Bash or WSL.
-
-## Testing
-
-`evals/setup-fixture.sh` builds a test repo with commits by two authors, a merge from main and a lockfile change; `--with-ui` adds a page with a route and a button; `--many-files` adds 41 files, so the table groups by folder. `evals/evals.json` lists the prompts and the expected results.
-
-```bash
-bash evals/setup-fixture.sh /tmp/pr-summary-fixture
-cd /tmp/pr-summary-fixture/work
-```
